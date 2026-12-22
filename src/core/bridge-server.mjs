@@ -62,7 +62,7 @@ function errorStatus(message) {
 }
 
 /**
- * Yerel köprü HTTP sunucusu (SPEC docs/E_IMZA.md §4).
+ * Yerel köprü HTTP sunucusu (SPEC docs/SPEC.md §2).
  *
  * - `GET /health`
  * - `GET /certificates` → `{ certificates: [{ id, subject?, serialNumber?, certificate }] }`

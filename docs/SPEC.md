@@ -1,0 +1,111 @@
+# Saru E-İmza Köprüsü — Protokol ve Güvenlik SPEC'i
+
+Bu doküman köprünün kendi kendine yeterli teknik özetidir: HTTP protokolü,
+origin izni, PIN akışı, sağlayıcılar, ayarlar ve dağıtım.
+
+## 1. Amaç ve kapsam
+
+Tarayıcıdaki bir web uygulamasının (öncelikle UDF Editör) bilgisayardaki
+**akıllı kart / USB token** ile nitelikli elektronik imza atmasını sağlar.
+Köprü `127.0.0.1:18725` üzerinde dinler; **PIN ve özel anahtar köprüden dışarı
+çıkmaz**, tarayıcı yalnız imzalanacak DER baytlarını gönderir.
+
+```
+UDF Editör (tarayıcı)
+  → http://127.0.0.1:18725/certificates   (sertifika listesi)
+  → http://127.0.0.1:18725/sign           (signedAttrs DER → imza)
+        ↑
+Saru E-İmza Köprüsü (bu uygulama)
+  → ilk kullanımda site (origin) onayı sorar, kalıcı izin listesi tutar
+  → imza sırasında kendi penceresinde PIN sorar (PIN tarayıcıya gitmez)
+  → PKCS#11 (AKİS / OpenSC / SafeNet sürücüsü) ile kartı imzalar
+```
+
+Kapsam dışı: sunucu HSM'i, zaman damgası, OCSP/CRL, mobil imza (MSS).
+
+## 2. HTTP protokolü (`127.0.0.1:18725`)
+
+Port `SARU_BRIDGE_PORT` ile değiştirilebilir. Yanıtlar JSON'dur; CORS yalnız
+isteği yapan `Origin`'i yansıtır.
+
+| İstek | Yanıt |
+|---|---|
+| `GET /health` | `{ ok: true, name: "saru-eimza-bridge", version, provider }` |
+| `GET /certificates` | `{ certificates: [{ id, subject?, serialNumber?, certificate: base64(DER) }] }` |
+| `POST /sign` | Gövde: `{ certificateId, hashAlgorithm: "SHA-256"\|"SHA-384"\|"SHA-512", data: base64 }` → `{ signature: base64 }` |
+
+- `/sign` imza baytlarını döner: ECDSA'da DER (`SEQUENCE{INTEGER,INTEGER}`) veya
+  ham r‖s olabilir; istemci (`js-udf-tools/signature` `signUdf`) ikisini de kabul
+  eder. RSA imza PKCS#1 v1.5'tir.
+- Hata yanıtları `{ error }`: 400 (eksik/geçersiz alan, desteklenmeyen özet,
+  bilinmeyen sertifika), 403 (origin reddi), 404, 413 (>1 MB gövde), 500.
+- `/certificates` ve `/sign` için `Origin` başlığı yoksa istek serbesttir
+  (CLI/aynı makinedeki süreçler).
+
+## 3. Origin izni ve PIN penceresi
+
+- **Origin izni:** Tarayıcı isteğinde `Origin` başlığı varsa ve kalıcı izin
+  listesinde değilse Electron onay penceresi açılır. Onaylanan origin config'e
+  eklenir ve bir daha sorulmaz; reddedilirse `403 { error: "origin-denied" }`.
+  Aynı origin için eş zamanlı istekler tek onay penceresini paylaşır.
+  İzinler Ayarlar penceresinden tek tek kaldırılabilir.
+- **PIN penceresi:** Her `POST /sign` isteğinde köprü kendi penceresinde PIN
+  sorar (isteyen origin ve sertifika konusu gösterilir). Pencere hiçbir web
+  içeriği yüklemez; `contextIsolation: true`, `nodeIntegration: false`,
+  `sandbox: false` (yalnız yerel `preload.cjs`). PIN kütüphanede saklanmaz;
+  oturum kapatılınca `C_Logout`/`C_CloseSession` yapılır.
+- **Protokol:** `saru-eimza://` (`app.setAsDefaultProtocolClient`, tek örnek
+  kilidi). `saru-eimza://health` çağrısı uygulamayı başlatır veya zaten açıksa
+  tepsi bildirimi gösterir. MSIX manifestine electron-builder `protocols`
+  yapılandırmasıyla yazılır.
+
+## 4. Sağlayıcılar
+
+Electron uygulaması `js-udf-tools/signature-node` kullanır:
+
+- **PKCS#11 (`pkcs11Module` dolu):** `listPkcs11Certificates` +
+  `createPkcs11Signer` (PIN penceresinden gelen PIN callback ile; `pkcs11js`
+  opsiyonel peer'ı kurulu olmalı). Modül yolu Ayarlar penceresinde girilir
+  (ör. AKİS sürücüsü, OpenSC `opensc-pkcs11.dll/so`); `pkcs11Label` ile
+  sertifikalar filtrelenebilir.
+- **Dosya sağlayıcısı (geliştirme):** `pkcs11Module` boşken
+  `SARU_BRIDGE_CERT` + `SARU_BRIDGE_KEY` (DER sertifika + PKCS#8 anahtar) veya
+  `bin/saru-eimza-bridge.mjs --cert --key` (Electron'suz CLI sunucusu).
+- **Yapılandırılmadı:** `/certificates` boş liste döner, `/sign` açık hata verir.
+
+## 5. Ayarlar, autostart ve yapılandırma
+
+- Config: `app.getPath('userData')/config.json` — `pkcs11Module`, `pkcs11Label`,
+  `autostart` (varsayılan `true`), `allowedOrigins`. Bozuk dosyada varsayılanlar
+  kullanılır; origin'ler normalize edilip tekilleştirilir.
+- Autostart: Windows/macOS `app.setLoginItemSettings`, Linux
+  `~/.config/autostart/saru-eimza-bridge.desktop`.
+- Tepsi: durum (sağlayıcı adı), "Ayarlar…", "Köprüyü test et" (`/health`),
+  "Çıkış". Pencere kapatmak uygulamayı kapatmaz.
+
+## 6. Dağıtım
+
+- **Windows (Microsoft Store):** MSIX hedefi (`npm run dist:store`,
+  electron-builder 27 alpha + `winCodeSign` toolset) `.msixupload` üretir;
+  `build.msix` içindeki `identityName`/`publisher`/`publisherDisplayName`/
+  `displayName`/`applicationId` Partner Center değerleriyle doldurulmalıdır.
+  Paket Microsoft tarafından imzalanır; güncellemeler Store'dan gelir.
+- **Windows NSIS / macOS DMG / Linux AppImage+deb:** GitHub Releases.
+- **Güvenlik notu:** Full-trust MSIX'te harici PKCS#11 DLL yüklemesi gerçek
+  Windows donanımında doğrulanmalıdır.
+
+## 7. Testler
+
+`node --test` (sıfır bağımlılık) — `test/bridge.test.mjs` (5): `/health`,
+`/certificates`, `/sign` + imza doğrulama, hata yolları, origin onayı/reddi/
+kaldırma; `test/config.test.mjs` (3): `normalizeOrigin`, origin policy, config
+kaydet/yükle/temizleme. Electron pencereleri (tray, onay, PIN, ayarlar) ve
+gerçek kart/PKCS#11 entegrasyonu manuel doğrulanır.
+
+## 8. Riskler / bilinen sınırlar
+
+- Gerçek AKİS/PKCS#11 kart ve MSIX tam güven testi saha testi gerektirir.
+- `pkcs11js` paketle birlikte gelmez; kullanıcı/kurulum sağlamalıdır.
+- İmzalama olayları denetlenmez (log/audit yok); yalnız loopback ve origin
+  izniyle korunur.
+- Electron pencereleri otomatik GUI testi dışındadır.

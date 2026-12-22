@@ -6,7 +6,7 @@ AKİS benzeri köprü modeli: uygulama bilgisayarda tepside çalışır, `127.0.
 üzerinde küçük bir HTTP köprüsü açar; **PIN ve özel anahtar tarayıcıya hiç
 gitmez**, imza zarfını (`sign.sgn`) `js-udf-tools` tarayıcıda üretir.
 
-- Ayrıntılı SPEC: `saruapp/arabuluculuk-monorepo` → `docs/E_IMZA.md`
+- Protokol ve güvenlik SPEC'i: [`docs/SPEC.md`](docs/SPEC.md)
 - Kütüphane: [`js-udf-tools`](https://www.npmjs.com/package/js-udf-tools) (`js-udf-tools/signature` + `js-udf-tools/signature-node`)
 
 ## Nasıl çalışır?
@@ -78,10 +78,9 @@ Köprü çekirdeği (`src/core/`) ve testleri **sıfır bağımlılıkla** Node 
 çalışır:
 
 ```bash
-node --test                 # çekirdek testleri (origin onayı, config, protokol)
 npm install                 # Electron + js-udf-tools (uygulamayı çalıştırmak için)
 npm start                   # Electron yardımcı (tray + pencereler)
-npm test                    # node --test
+npm test                    # node --test — çekirdek testleri (protokol, origin, config)
 ```
 
 Electron'suz geliştirme sunucusu (dosya anahtarıyla, sentetik sertifika):
@@ -121,9 +120,8 @@ NSIS/macOS/Linux paketleri GitHub Releases'e konur.
 - İzinli origin listesi ilk kullanımda onay penceresiyle oluşur; Ayarlar'dan
   tek tek kaldırılabilir.
 - Kullanılan kütüphaneler: `electron`, `js-udf-tools` (MIT) — native kart
-  erişimi için `pkcs11js` (`js-udf-tools` opsiyonel peer'ı, `npm install
-  pkcs11js` gerekir; kurulu değilse "PKCS#11 için pkcs11js paketini kurun"
-  hatası döner).
+  erişimi için `pkcs11js` ayrıca kurulmalıdır (`npm install pkcs11js`); kurulu
+  değilse "PKCS#11 için pkcs11js paketini kurun" hatası döner.
 
 ## Depo yapısı
 
