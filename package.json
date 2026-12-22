@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "27.0.0-alpha.18"
   },
   "build": {
     "appId": "tech.saruapp.eimza-bridge",
@@ -57,7 +57,9 @@
       "identityName": "REPLACE_WITH_PARTNER_CENTER_IDENTITY",
       "publisher": "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER",
       "publisherDisplayName": "Saru",
-      "applicationId": "SaruEimzaBridge"
+      "displayName": "Saru E-İmza Köprüsü",
+      "applicationId": "SaruEimzaBridge",
+      "createMsixupload": true
     },
     "mac": {
       "target": [
@@ -73,6 +75,9 @@
       ],
       "artifactName": "saru-eimza-bridge-${version}-linux-${arch}.${ext}",
       "category": "Utility"
+    },
+    "toolsets": {
+      "winCodeSign": "1.1.0"
     }
   }
 }

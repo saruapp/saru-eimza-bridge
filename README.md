@@ -101,15 +101,18 @@ Electron uygulamasında dosya anahtarıyla denemek için:
 npm run dist:win      # NSIS (.exe)
 npm run dist:mac      # DMG
 npm run dist:linux    # AppImage + deb
-npm run dist:store    # MSIX (Microsoft Store)
+npm run dist:store    # MSIX (.msixupload — Microsoft Store / Partner Center)
 ```
 
 **Microsoft Store (MSIX):** Partner Center'da uygulama kimliği oluşturulduktan
-sonra `package.json` → `build.msix` alanındaki `identityName`, `publisher` ve
-`applicationId` değerlerini Partner Center'ın verdiği değerlerle doldurun.
-MSIX paketi Microsoft tarafından imzalanır; SmartScreen sertifikası gerekmez.
-`protocols` (`saru-eimza`) kaydı MSIX manifestine de yazılmalıdır (electron-builder
-`protocols` yapılandırması + `app.setAsDefaultProtocolClient`). Mağaza dışı
+sonra `package.json` → `build.msix` alanındaki `identityName`, `publisher`,
+`publisherDisplayName`, `displayName` ve `applicationId` değerlerini Partner
+Center'ın verdiği değerlerle doldurun. `npm run dist:store` electron-builder
+MSIX hedefiyle (beta; `electron-builder@27` alpha pinli) `.msixupload` üretir;
+bu dosya Partner Center'a yüklenir. MSIX paketi Microsoft tarafından imzalanır;
+SmartScreen sertifikası gerekmez. `protocols` (`saru-eimza`) kaydı electron-builder
+`protocols` yapılandırması + `app.setAsDefaultProtocolClient` ile yazılır.
+MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez). Mağaza dışı
 NSIS/macOS/Linux paketleri GitHub Releases'e konur.
 
 ## Güvenlik
