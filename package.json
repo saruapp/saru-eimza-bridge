@@ -46,7 +46,9 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "saru-eimza-bridge-windows-x64.${ext}"
+      "artifactName": "saru-eimza-bridge-windows-x64.${ext}",
+      "verifyUpdateCodeSignature": false,
+      "updateManifest": false
     },
     "nsis": {
       "oneClick": false,
@@ -66,7 +68,8 @@
         "dmg"
       ],
       "artifactName": "saru-eimza-bridge-macos-x64.${ext}",
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "updateManifest": false
     },
     "linux": {
       "target": [
@@ -74,10 +77,17 @@
         "deb"
       ],
       "artifactName": "saru-eimza-bridge-linux-x64.${ext}",
-      "category": "Utility"
+      "category": "Utility",
+      "updateManifest": false,
+      "maintainer": "Saru <destek@saruapp.tech>"
     },
     "toolsets": {
       "winCodeSign": "1.1.0"
     }
+  },
+  "homepage": "https://github.com/saruapp/saru-eimza-bridge",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saruapp/saru-eimza-bridge.git"
   }
 }
