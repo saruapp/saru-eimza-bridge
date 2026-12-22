@@ -36,19 +36,18 @@ reddedilirse `403 { error: "origin-denied" }`. Origin başlığı olmayan istekl
 
 ## Kurulum
 
-### Windows (Microsoft Store)
+### GitHub Releases (Windows / macOS / Linux)
 
-Yakında: Microsoft Store'da **Saru E-İmza Köprüsü** (mağaza linki yayınlanınca
-buraya eklenecek). Mağaza Microsoft tarafından imzalandığı için SmartScreen
-uyarısı çıkmaz, güncellemeler otomatik gelir.
+[Releases](../../releases/latest) sayfasından işletim sisteminize uygun paketi
+indirin (sabit asset adları; `releases/latest/download/<ad>` doğrudan çalışır):
 
-### Windows / macOS / Linux (GitHub Releases)
+- Windows (x64): `saru-eimza-bridge-windows-x64.exe`
+- macOS (x64; Apple Silicon'da Rosetta gerekir): `saru-eimza-bridge-macos-x64.dmg`
+- Linux (x64): `saru-eimza-bridge-linux-x64.AppImage` / `saru-eimza-bridge-linux-x64.deb`
 
-[Releases](../../releases) sayfasından işletim sisteminize uygun paketi indirin:
-
-- Windows: `saru-eimza-bridge-<sürüm>-win-x64.exe`
-- macOS: `saru-eimza-bridge-<sürüm>-mac-*.dmg`
-- Linux: `saru-eimza-bridge-<sürüm>-linux-*.AppImage` / `.deb`
+Paketler imzasızdır: Windows'ta SmartScreen uyarısı çıkabilir, macOS'ta ilk
+açılışta sağ tık → **Aç** gerekir. Yeni sürümler `v*` tag'i ile GitHub Actions'ın
+ürettiği release'e eklenir. Microsoft Store (MSIX) dağıtımı ileride eklenecektir.
 
 Kurulumdan sonra uygulama tepside açılır ve **oturum açılışında otomatik
 başlar** (Ayarlar'dan kapatılabilir). İlk açılışta **Ayarlar → PKCS#11 modül
@@ -103,16 +102,19 @@ npm run dist:linux    # AppImage + deb
 npm run dist:store    # MSIX (.msixupload — Microsoft Store / Partner Center)
 ```
 
-**Microsoft Store (MSIX):** Partner Center'da uygulama kimliği oluşturulduktan
-sonra `package.json` → `build.msix` alanındaki `identityName`, `publisher`,
-`publisherDisplayName`, `displayName` ve `applicationId` değerlerini Partner
-Center'ın verdiği değerlerle doldurun. `npm run dist:store` electron-builder
-MSIX hedefiyle (beta; `electron-builder@27` alpha pinli) `.msixupload` üretir;
-bu dosya Partner Center'a yüklenir. MSIX paketi Microsoft tarafından imzalanır;
-SmartScreen sertifikası gerekmez. `protocols` (`saru-eimza`) kaydı electron-builder
-`protocols` yapılandırması + `app.setAsDefaultProtocolClient` ile yazılır.
-MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez). Mağaza dışı
-NSIS/macOS/Linux paketleri GitHub Releases'e konur.
+**GitHub Releases:** `v*` tag'i push edilince `.github/workflows/release.yml`
+üç işletim sisteminde (Windows NSIS, macOS x64 DMG, Linux x64 AppImage+deb)
+derleyip aynı release'e ekler.
+
+**Microsoft Store (MSIX) — ileride:** Partner Center'da uygulama kimliği
+oluşturulduktan sonra `package.json` → `build.msix` alanındaki `identityName`,
+`publisher`, `publisherDisplayName`, `displayName` ve `applicationId`
+değerlerini Partner Center'ın verdiği değerlerle doldurun. `npm run dist:store`
+electron-builder MSIX hedefiyle (beta; `electron-builder@27` alpha pinli)
+`.msixupload` üretir; bu dosya Partner Center'a yüklenir. MSIX paketi Microsoft
+tarafından imzalanır; SmartScreen sertifikası gerekmez. `protocols` (`saru-eimza`)
+kaydı electron-builder `protocols` yapılandırması + `app.setAsDefaultProtocolClient`
+ile yazılır. MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez).
 
 ## Güvenlik
 

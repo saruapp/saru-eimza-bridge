@@ -85,12 +85,17 @@ Electron uygulaması `js-udf-tools/signature-node` kullanır:
 
 ## 6. Dağıtım
 
-- **Windows (Microsoft Store):** MSIX hedefi (`npm run dist:store`,
+- **GitHub Releases (birincil):** `v*` tag'i push edilince
+  `.github/workflows/release.yml` matrix'i (Windows NSIS, macOS x64 DMG, Linux
+  x64 AppImage+deb) derler ve aynı release'e ekler. Asset adları sürüm içermez
+  (`saru-eimza-bridge-windows-x64.exe`, `-macos-x64.dmg`, `-linux-x64.AppImage`,
+  `-linux-x64.deb`) — istemciler `releases/latest/download/<ad>` sabit URL'sini
+  kullanır. Paketler imzasızdır (Windows SmartScreen uyarısı, macOS sağ tık → Aç).
+- **Microsoft Store (MSIX) — ileride:** MSIX hedefi (`npm run dist:store`,
   electron-builder 27 alpha + `winCodeSign` toolset) `.msixupload` üretir;
   `build.msix` içindeki `identityName`/`publisher`/`publisherDisplayName`/
   `displayName`/`applicationId` Partner Center değerleriyle doldurulmalıdır.
   Paket Microsoft tarafından imzalanır; güncellemeler Store'dan gelir.
-- **Windows NSIS / macOS DMG / Linux AppImage+deb:** GitHub Releases.
 - **Güvenlik notu:** Full-trust MSIX'te harici PKCS#11 DLL yüklemesi gerçek
   Windows donanımında doğrulanmalıdır.
 

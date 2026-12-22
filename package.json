@@ -46,7 +46,7 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "saru-eimza-bridge-${version}-win-${arch}.${ext}"
+      "artifactName": "saru-eimza-bridge-windows-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -65,7 +65,7 @@
       "target": [
         "dmg"
       ],
-      "artifactName": "saru-eimza-bridge-${version}-mac-${arch}.${ext}",
+      "artifactName": "saru-eimza-bridge-macos-x64.${ext}",
       "category": "public.app-category.productivity"
     },
     "linux": {
@@ -73,7 +73,7 @@
         "AppImage",
         "deb"
       ],
-      "artifactName": "saru-eimza-bridge-${version}-linux-${arch}.${ext}",
+      "artifactName": "saru-eimza-bridge-linux-x64.${ext}",
       "category": "Utility"
     },
     "toolsets": {
