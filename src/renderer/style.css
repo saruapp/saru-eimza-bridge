@@ -1,0 +1,140 @@
+:root {
+  color-scheme: light;
+  --brand: #0b7f7f;
+  --brand-strong: #096a6a;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #d1d5db;
+  --danger: #b91c1c;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  padding: 18px 20px;
+}
+h1 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+p {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+.origin {
+  font-weight: 700;
+  word-break: break-all;
+}
+.subject {
+  font-weight: 600;
+  word-break: break-word;
+}
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+button {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 14px;
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+button.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+button.danger-link {
+  border: 0;
+  background: none;
+  color: var(--danger);
+  padding: 0 4px;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+input[type='password'],
+input[type='text'],
+label.check {
+  display: block;
+  width: 100%;
+}
+input[type='password'],
+input[type='text'] {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  margin: 4px 0 10px;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+.field-label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+}
+.error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.status {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.section-title {
+  font-weight: 700;
+  margin: 16px 0 6px;
+}
+.origins {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+.origins li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  word-break: break-all;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Saru E-İmza Köprüsü — İmza Onayı</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>İmza onayı</h1>
+    <p><span class="origin" id="origin">…</span> belgeyi imzalamak istiyor.</p>
+    <p>Sertifika: <span class="subject" id="subject">…</span></p>
+    <label class="field-label" for="pin">Kart PIN'i</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" autofocus />
+    <p class="hint">PIN yalnız bu pencerede kullanılır; siteye gönderilmez.</p>
+    <div id="error" class="error" role="alert"></div>
+    <div class="actions">
+      <button id="cancel" type="button">İptal</button>
+      <button id="submit" type="button" class="primary">İmzala</button>
+    </div>
+    <script src="pin.js"></script>
+  </body>
+</html>

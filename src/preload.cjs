@@ -1,0 +1,27 @@
+'use strict';
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('saruBridge', {
+  onData(callback) {
+    ipcRenderer.on('window-data', (_event, data) => callback(data));
+  },
+  consent(allow) {
+    ipcRenderer.send('consent-respond', Boolean(allow));
+  },
+  pinSubmit(pin) {
+    ipcRenderer.send('pin-submit', String(pin));
+  },
+  pinCancel() {
+    ipcRenderer.send('pin-cancel');
+  },
+  getSettings() {
+    return ipcRenderer.invoke('settings:get');
+  },
+  saveSettings(value) {
+    return ipcRenderer.invoke('settings:save', value);
+  },
+  close() {
+    ipcRenderer.send('window:close');
+  },
+});

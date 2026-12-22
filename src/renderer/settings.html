@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Saru E-İmza Köprüsü — Ayarlar</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Saru E-İmza Köprüsü</h1>
+    <div class="status" id="status">Yükleniyor…</div>
+
+    <div class="section-title">Akıllı kart / PKCS#11</div>
+    <label class="field-label" for="module">PKCS#11 modül yolu</label>
+    <input
+      id="module"
+      type="text"
+      placeholder="Örn. C:\\Windows\\System32\\opensc-pkcs11.dll veya /usr/lib/opensc-pkcs11.so"
+      spellcheck="false"
+    />
+    <label class="field-label" for="label">Sertifika etiketi (opsiyonel)</label>
+    <input id="label" type="text" placeholder="Örn. AKIS" />
+    <p class="hint">
+      Modül yolu boş bırakılırsa kart okunamaz. AKİS sürücüsünün PKCS#11
+      kütüphanesini girin (OpenSC, SafeNet vb.).
+    </p>
+
+    <div class="section-title">Genel</div>
+    <label class="check">
+      <input id="autostart" type="checkbox" />
+      Bilgisayar açıldığında otomatik başlat
+    </label>
+
+    <div class="section-title">İzin verilen siteler</div>
+    <ul class="origins" id="origins"></ul>
+    <p class="hint" id="originsEmpty" hidden>Henüz izin verilen site yok.</p>
+    <p class="hint">Bir siteyi kaldırırsanız bir sonraki imza isteğinde yeniden izin sorulur.</p>
+
+    <div class="actions">
+      <button id="close" type="button">Kapat</button>
+      <button id="save" type="button" class="primary">Kaydet</button>
+    </div>
+    <p class="hint" id="saved" hidden>Kaydedildi.</p>
+    <script src="settings.js"></script>
+  </body>
+</html>

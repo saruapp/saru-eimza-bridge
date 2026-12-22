@@ -1,0 +1,135 @@
+# Saru E-İmza Köprüsü
+
+UDF Editör'ün (ve diğer web uygulamalarının) **tarayıcıdan akıllı kart / USB
+token** ile nitelikli elektronik imza atması için yerel yardımcı uygulama.
+AKİS benzeri köprü modeli: uygulama bilgisayarda tepside çalışır, `127.0.0.1`
+üzerinde küçük bir HTTP köprüsü açar; **PIN ve özel anahtar tarayıcıya hiç
+gitmez**, imza zarfını (`sign.sgn`) `js-udf-tools` tarayıcıda üretir.
+
+- Ayrıntılı SPEC: `saruapp/arabuluculuk-monorepo` → `docs/E_IMZA.md`
+- Kütüphane: [`js-udf-tools`](https://www.npmjs.com/package/js-udf-tools) (`js-udf-tools/signature` + `js-udf-tools/signature-node`)
+
+## Nasıl çalışır?
+
+```
+UDF Editör (tarayıcı)
+  → http://127.0.0.1:18725/certificates   (sertifika listesi)
+  → http://127.0.0.1:18725/sign           (signedAttrs DER → imza)
+        ↑
+Saru E-İmza Köprüsü (bu uygulama)
+  → ilk kullanımda site (origin) onayı sorar, kalıcı izin listesi tutar
+  → imza sırasında kendi penceresinde PIN sorar (PIN tarayıcıya gitmez)
+  → PKCS#11 (AKİS / OpenSC / SafeNet sürücüsü) ile kartı imzalar
+```
+
+### Köprü protokolü (`127.0.0.1:18725`)
+
+| İstek | Yanıt |
+|---|---|
+| `GET /health` | `{ ok: true, name: "saru-eimza-bridge", version, provider }` |
+| `GET /certificates` | `{ certificates: [{ id, subject?, serialNumber?, certificate: base64(DER) }] }` |
+| `POST /sign` `{ certificateId, hashAlgorithm: "SHA-256"\|"SHA-384"\|"SHA-512", data: base64 }` | `{ signature: base64 }` — ECDSA'da DER veya ham r‖s; `signUdf` ikisini de kabul eder |
+
+Tarayıcı isteklerinde `Origin` başlığı listede değilse onay penceresi açılır;
+reddedilirse `403 { error: "origin-denied" }`. Origin başlığı olmayan istekler
+(CLI/aynı makine) serbesttir.
+
+## Kurulum
+
+### Windows (Microsoft Store)
+
+Yakında: Microsoft Store'da **Saru E-İmza Köprüsü** (mağaza linki yayınlanınca
+buraya eklenecek). Mağaza Microsoft tarafından imzalandığı için SmartScreen
+uyarısı çıkmaz, güncellemeler otomatik gelir.
+
+### Windows / macOS / Linux (GitHub Releases)
+
+[Releases](../../releases) sayfasından işletim sisteminize uygun paketi indirin:
+
+- Windows: `saru-eimza-bridge-<sürüm>-win-x64.exe`
+- macOS: `saru-eimza-bridge-<sürüm>-mac-*.dmg`
+- Linux: `saru-eimza-bridge-<sürüm>-linux-*.AppImage` / `.deb`
+
+Kurulumdan sonra uygulama tepside açılır ve **oturum açılışında otomatik
+başlar** (Ayarlar'dan kapatılabilir). İlk açılışta **Ayarlar → PKCS#11 modül
+yolu** alanına kart sürücünüzün PKCS#11 kütüphanesini girin:
+
+- Windows: `C:\Windows\System32\opensc-pkcs11.dll` veya AKİS sürücüsünün
+  `...\akis-pkcs11.dll` yolu
+- macOS: `/Library/OpenSC/lib/opensc-pkcs11.so`
+- Linux: `/usr/lib/x86_64-linux-gnu/opensc-pkcs11.so`
+
+## Kullanım
+
+1. UDF Editör'ü açın, belgeyi düzenleyin.
+2. **İmzala** → köprüye ilk erişimde "Site erişim izni" penceresi çıkar →
+   **İzin ver**.
+3. **İmza onayı** penceresinde PIN'inizi girin → belge imzalanır ve
+   `<ad>-imzali.udf` olarak iner.
+
+Köprü kapalıysa editördeki diyalog "E-imza yardımcısını başlat" düğmesini
+gösterir; düğme `saru-eimza://health` özel protokolünü çağırarak uygulamayı
+açtırır (tarayıcı ilk seferde onay ister). Uygulama kurulu değilse mağaza /
+indirme bağlantısı gösterilir.
+
+## Geliştirme
+
+Köprü çekirdeği (`src/core/`) ve testleri **sıfır bağımlılıkla** Node 20+ ile
+çalışır:
+
+```bash
+node --test                 # çekirdek testleri (origin onayı, config, protokol)
+npm install                 # Electron + js-udf-tools (uygulamayı çalıştırmak için)
+npm start                   # Electron yardımcı (tray + pencereler)
+npm test                    # node --test
+```
+
+Electron'suz geliştirme sunucusu (dosya anahtarıyla, sentetik sertifika):
+
+```bash
+node bin/saru-eimza-bridge.mjs \
+  --cert test/fixtures/signer.der --key test/fixtures/signer-key.p8 \
+  --allow http://localhost:3100
+```
+
+Electron uygulamasında dosya anahtarıyla denemek için:
+`SARU_BRIDGE_CERT=... SARU_BRIDGE_KEY=... npm start` (PKCS#11 modülü boşken).
+
+### Paketleme
+
+```bash
+npm run dist:win      # NSIS (.exe)
+npm run dist:mac      # DMG
+npm run dist:linux    # AppImage + deb
+npm run dist:store    # MSIX (Microsoft Store)
+```
+
+**Microsoft Store (MSIX):** Partner Center'da uygulama kimliği oluşturulduktan
+sonra `package.json` → `build.msix` alanındaki `identityName`, `publisher` ve
+`applicationId` değerlerini Partner Center'ın verdiği değerlerle doldurun.
+MSIX paketi Microsoft tarafından imzalanır; SmartScreen sertifikası gerekmez.
+`protocols` (`saru-eimza`) kaydı MSIX manifestine de yazılmalıdır (electron-builder
+`protocols` yapılandırması + `app.setAsDefaultProtocolClient`). Mağaza dışı
+NSIS/macOS/Linux paketleri GitHub Releases'e konur.
+
+## Güvenlik
+
+- PIN ve özel anahtar uygulamadan çıkmaz; yalnız `127.0.0.1:18725` dinlenir.
+- İzinli origin listesi ilk kullanımda onay penceresiyle oluşur; Ayarlar'dan
+  tek tek kaldırılabilir.
+- Kullanılan kütüphaneler: `electron`, `js-udf-tools` (MIT) — native kart
+  erişimi için `pkcs11js` (`js-udf-tools` opsiyonel peer'ı, `npm install
+  pkcs11js` gerekir; kurulu değilse "PKCS#11 için pkcs11js paketini kurun"
+  hatası döner).
+
+## Depo yapısı
+
+```
+bin/saru-eimza-bridge.mjs   geliştirme CLI sunucusu (dosya anahtarı)
+src/core/                   köprü sunucusu, origin policy, config, dosya sağlayıcı (sıfır bağımlılık)
+src/main.cjs                Electron ana süreç (tray, pencereler, autostart, protokol, PKCS#11 sağlayıcı)
+src/preload.cjs             IPC köprüsü (contextIsolation)
+src/renderer/               onay, PIN, ayarlar pencereleri (HTML/CSS/JS)
+test/                       node --test çekirdek testleri + sentetik fixture
+assets/                     ikonlar (scripts/make-icons.py ile üretilir)
+```
