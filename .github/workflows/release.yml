@@ -21,7 +21,9 @@ jobs:
             artifacts: dist/*.dmg
           - os: ubuntu-latest
             command: npx electron-builder --linux AppImage deb --x64 --publish never
-            artifacts: dist/*.AppImage dist/*.deb
+            artifacts: |
+              dist/*.AppImage
+              dist/*.deb
     runs-on: ${{ matrix.os }}
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: false
