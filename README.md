@@ -121,7 +121,7 @@ ile yazılır. MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez).
 - PIN ve özel anahtar uygulamadan çıkmaz; yalnız `127.0.0.1:18725` dinlenir.
 - İzinli origin listesi ilk kullanımda onay penceresiyle oluşur; Ayarlar'dan
   tek tek kaldırılabilir.
-- Kullanılan kütüphaneler: `electron`, `js-udf-tools` (MIT) — native kart
+- Kullanılan kütüphaneler: `electron`, `js-udf-tools` (MITNC-1.0) — native kart
   erişimi için `pkcs11js` ayrıca kurulmalıdır (`npm install pkcs11js`); kurulu
   değilse "PKCS#11 için pkcs11js paketini kurun" hatası döner.
 
@@ -136,3 +136,7 @@ src/renderer/               onay, PIN, ayarlar pencereleri (HTML/CSS/JS)
 test/                       node --test çekirdek testleri + sentetik fixture
 assets/                     ikonlar (scripts/make-icons.py ile üretilir)
 ```
+
+## Lisans
+
+[MIT + NO CLAUDE (MITNC-1.0)](https://github.com/the-shop/mitnc) — [`LICENSE`](./LICENSE)

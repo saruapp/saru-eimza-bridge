@@ -5,7 +5,7 @@
   "description": "Saru E-İmza Köprüsü — UDF Editör'ün tarayıcıdan akıllı kart (PKCS#11) ile imzalaması için yerel yardımcı uygulama (AKİS benzeri).",
   "main": "src/main.cjs",
   "author": "Saru",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "start": "electron .",
     "dev:cli": "node bin/saru-eimza-bridge.mjs",
