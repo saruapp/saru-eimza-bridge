@@ -1,6 +1,6 @@
 {
   "name": "saru-eimza-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Saru E-İmza Köprüsü — UDF Editör'ün tarayıcıdan akıllı kart (PKCS#11) ile imzalaması için yerel yardımcı uygulama (AKİS benzeri).",
   "main": "src/main.cjs",
