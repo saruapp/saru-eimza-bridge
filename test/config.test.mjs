@@ -46,10 +46,19 @@ test('config: kaydet/yükle, bozuk dosyada varsayılan, alanları temizler', () 
   assert.deepEqual(saved, {
     pkcs11Module: '/usr/lib/opensc-pkcs11.so',
     pkcs11Label: 'AKIS',
+    cardType: 'akis',
     autostart: false,
     allowedOrigins: ['https://editor.saruapp.tech'],
   });
   assert.deepEqual(loadConfig(path), saved);
+
+  const withType = saveConfig(path, {
+    ...saved,
+    cardType: 'opensc',
+  });
+  assert.equal(withType.cardType, 'opensc');
+  const invalidType = saveConfig(path, { ...saved, cardType: 'bozuk' });
+  assert.equal(invalidType.cardType, 'akis');
 
   writeFileSync(path, '{bozuk json', 'utf8');
   assert.deepEqual(loadConfig(path), DEFAULT_CONFIG);

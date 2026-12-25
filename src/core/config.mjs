@@ -1,10 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { DEFAULT_CARD_TYPE_ID, normalizeCardTypeId } from './drivers.mjs';
 import { normalizeOrigin } from './origin-policy.mjs';
 
 export const DEFAULT_CONFIG = {
   pkcs11Module: '',
   pkcs11Label: '',
+  cardType: DEFAULT_CARD_TYPE_ID,
   autostart: true,
   allowedOrigins: [],
 };
@@ -16,6 +18,7 @@ function sanitize(input) {
       typeof value.pkcs11Module === 'string' ? value.pkcs11Module.trim() : '',
     pkcs11Label:
       typeof value.pkcs11Label === 'string' ? value.pkcs11Label.trim() : '',
+    cardType: normalizeCardTypeId(value.cardType),
     autostart: value.autostart !== false,
     allowedOrigins: Array.isArray(value.allowedOrigins)
       ? [

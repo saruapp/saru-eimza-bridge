@@ -39,6 +39,7 @@ let loadConfig = null;
 let saveConfig = null;
 let createOriginPolicy = null;
 let createBridgeServer = null;
+let driversMod = null;
 
 let signatureNode = null;
 try {
@@ -364,6 +365,21 @@ function refreshTray() {
   );
 }
 
+function settingsPayload() {
+  return {
+    ...config,
+    allowedOrigins: originPolicy.list(),
+    bridgeUrl: `http://${HOST}:${PORT}`,
+    providerName: provider.name,
+    port: PORT,
+    cardTypes: driversMod.CARD_TYPES.map(({ id, label, downloadUrl }) => ({
+      id,
+      label,
+      downloadUrl,
+    })),
+  };
+}
+
 function setupIpc() {
   ipcMain.on('consent-respond', (event, allow) => {
     if (pendingConsent && pendingConsent.win.webContents === event.sender) {
@@ -384,18 +400,13 @@ function setupIpc() {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (win && !win.isDestroyed()) win.close();
   });
-  ipcMain.handle('settings:get', () => ({
-    ...config,
-    allowedOrigins: originPolicy.list(),
-    bridgeUrl: `http://${HOST}:${PORT}`,
-    providerName: provider.name,
-    port: PORT,
-  }));
+  ipcMain.handle('settings:get', () => settingsPayload());
   ipcMain.handle('settings:save', (_event, value) => {
     const next = {
       pkcs11Module:
         typeof value?.pkcs11Module === 'string' ? value.pkcs11Module : '',
       pkcs11Label: typeof value?.pkcs11Label === 'string' ? value.pkcs11Label : '',
+      cardType: typeof value?.cardType === 'string' ? value.cardType : config.cardType,
       autostart: value?.autostart !== false,
       allowedOrigins: Array.isArray(value?.allowedOrigins)
         ? value.allowedOrigins
@@ -406,13 +417,18 @@ function setupIpc() {
     applyAutostart(config.autostart);
     provider = buildProvider();
     refreshTray();
-    return {
-      ...config,
-      allowedOrigins: originPolicy.list(),
-      bridgeUrl: `http://${HOST}:${PORT}`,
-      providerName: provider.name,
-      port: PORT,
-    };
+    return settingsPayload();
+  });
+  ipcMain.handle('settings:detect', (_event, cardTypeId) =>
+    driversMod.detectPkcs11Module({
+      cardTypeId:
+        typeof cardTypeId === 'string' && cardTypeId ? cardTypeId : config.cardType,
+    }),
+  );
+  ipcMain.handle('shell:open-external', async (_event, url) => {
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url)) return false;
+    await shell.openExternal(url);
+    return true;
   });
 }
 
@@ -440,6 +456,7 @@ if (!gotLock) {
     const configMod = await import(pathToFileURL(path.join(coreDir, 'config.mjs')).href);
     const originMod = await import(pathToFileURL(path.join(coreDir, 'origin-policy.mjs')).href);
     const serverMod = await import(pathToFileURL(path.join(coreDir, 'bridge-server.mjs')).href);
+    driversMod = await import(pathToFileURL(path.join(coreDir, 'drivers.mjs')).href);
     loadConfig = configMod.loadConfig;
     saveConfig = configMod.saveConfig;
     createOriginPolicy = originMod.createOriginPolicy;
@@ -487,6 +504,15 @@ if (!gotLock) {
 
     const launchUrl = protocolUrlFromArgv(process.argv);
     if (launchUrl) handleProtocolUrl(launchUrl);
+
+    // İlk açılış / yapılandırılmamış kurulum: pencereyi sessizce tepside
+    // bırakma, Ayarlar penceresini aç (kart tipi + tarama + sürücü bağlantısı).
+    const hasFileProvider = Boolean(
+      process.env.SARU_BRIDGE_CERT && process.env.SARU_BRIDGE_KEY,
+    );
+    if (!config.pkcs11Module && !hasFileProvider) {
+      openSettingsWindow();
+    }
   });
 
   app.on('window-all-closed', () => {

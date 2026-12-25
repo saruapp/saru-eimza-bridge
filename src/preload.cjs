@@ -21,6 +21,12 @@ contextBridge.exposeInMainWorld('saruBridge', {
   saveSettings(value) {
     return ipcRenderer.invoke('settings:save', value);
   },
+  detectModule(cardTypeId) {
+    return ipcRenderer.invoke('settings:detect', String(cardTypeId || ''));
+  },
+  openExternal(url) {
+    return ipcRenderer.invoke('shell:open-external', String(url || ''));
+  },
   close() {
     ipcRenderer.send('window:close');
   },

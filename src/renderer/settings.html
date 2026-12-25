@@ -9,19 +9,32 @@
     <h1>Saru E-İmza Köprüsü</h1>
     <div class="status" id="status">Yükleniyor…</div>
 
+    <div class="setup-warning" id="setupWarning" hidden>
+      <strong>Kart sürücüsü ayarlanmadı.</strong> Aşağıdan kart tipinizi seçip
+      <strong>Otomatik tara</strong>'ya basın. Bulunamazsa
+      <strong>Sürücüyü indir</strong> ile resmî kurulumu yapın, ardından tekrar tarayın.
+    </div>
+
     <div class="section-title">Akıllı kart / PKCS#11</div>
+    <label class="field-label" for="cardType">Kart tipi</label>
+    <select id="cardType"></select>
+    <div class="driver-row">
+      <button id="scan" type="button" class="primary">Otomatik tara</button>
+      <button id="download" type="button">Sürücüyü indir</button>
+    </div>
+    <p class="hint" id="scanResult" hidden></p>
     <label class="field-label" for="module">PKCS#11 modül yolu</label>
     <input
       id="module"
       type="text"
-      placeholder="Örn. C:\\Windows\\System32\\opensc-pkcs11.dll veya /usr/lib/opensc-pkcs11.so"
+      placeholder="Örn. C:\\Windows\\System32\\akisp11.dll"
       spellcheck="false"
     />
     <label class="field-label" for="label">Sertifika etiketi (opsiyonel)</label>
     <input id="label" type="text" placeholder="Örn. AKIS" />
     <p class="hint">
-      Modül yolu boş bırakılırsa kart okunamaz. AKİS sürücüsünün PKCS#11
-      kütüphanesini girin (OpenSC, SafeNet vb.).
+      Modül yolu boş bırakılırsa kart okunamaz. Kart tipini seçip otomatik tarayın
+      veya yolu elle girin (AKİS için System32\\akisp11.dll).
     </p>
 
     <div class="section-title">Genel</div>

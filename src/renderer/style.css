@@ -88,6 +88,31 @@ input[type='text'] {
   font: inherit;
   margin: 4px 0 10px;
 }
+select {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  margin: 4px 0 10px;
+  background: var(--surface);
+}
+.driver-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.setup-warning {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
 label.check {
   display: flex;
   align-items: center;

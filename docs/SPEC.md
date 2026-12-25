@@ -76,12 +76,30 @@ Electron uygulaması `js-udf-tools/signature-node` kullanır:
 ## 5. Ayarlar, autostart ve yapılandırma
 
 - Config: `app.getPath('userData')/config.json` — `pkcs11Module`, `pkcs11Label`,
-  `autostart` (varsayılan `true`), `allowedOrigins`. Bozuk dosyada varsayılanlar
-  kullanılır; origin'ler normalize edilip tekilleştirilir.
+  `cardType` (varsayılan `akis`; bilinmeyen değer `akis`'e düşer), `autostart`
+  (varsayılan `true`), `allowedOrigins`. Bozuk dosyada varsayılanlar kullanılır;
+  origin'ler normalize edilip tekilleştirilir.
+- **İlk açılış / yapılandırılmamış kurulum:** `pkcs11Module` boş ve dosya
+  sağlayıcısı env'i yoksa uygulama açılışta **Ayarlar penceresini otomatik
+  açar**; kullanıcı boş tepsiye düşürülmez. Ayarlar'da durum bandı yapılandırma
+  gerektiğini söyler.
+- **Kart tipi + otomatik tarama (`src/core/drivers.mjs`, sıfır bağımlılık):**
+  `CARD_TYPES` (AKİS, TürkTrust, E-Tuğra, SafeNet, OpenSC) bilinen PKCS#11
+  yollarını ve resmî `downloadUrl`'i taşır. `candidatePaths` Windows `%Var%`
+  ortam değişkenlerini büyük/küçük harf duyarsız genişletir (eksikte
+  `SystemRoot`/`ProgramFiles` makul varsayılanları). `detectPkcs11Module`
+  yollarda ilk var olanı (`found`), tüm eşleşmeleri ve seçilen tipin indirme
+  bağlantısını döner.
+- **Sürücü DLL'leri bundle'a konmaz** (lisans + mimari + bağımlılık). Ayarlar
+  penceresinde kart tipi seçilir, **Otomatik tara** (`settings:detect` IPC)
+  modül yolunu doldurur; bulunamazsa **Sürücüyü indir** (`shell:open-external`,
+  yalnız `https://`) kart tipinin resmî kurulum sayfasını tarayıcıda açar.
+  Yol alanı elle de girilebilir.
 - Autostart: Windows/macOS `app.setLoginItemSettings`, Linux
   `~/.config/autostart/saru-eimza-bridge.desktop`.
 - Tepsi: durum (sağlayıcı adı), "Ayarlar…", "Köprüyü test et" (`/health`),
-  "Çıkış". Pencere kapatmak uygulamayı kapatmaz.
+  "Çıkış". Pencere kapatmak uygulamayı kapatmaz. `pkcs11js` paketle gelmez;
+  kart erişimi için ayrıca kurulmalıdır.
 
 ## 6. Dağıtım
 
@@ -104,13 +122,22 @@ Electron uygulaması `js-udf-tools/signature-node` kullanır:
 `node --test` (sıfır bağımlılık) — `test/bridge.test.mjs` (5): `/health`,
 `/certificates`, `/sign` + imza doğrulama, hata yolları, origin onayı/reddi/
 kaldırma; `test/config.test.mjs` (3): `normalizeOrigin`, origin policy, config
-kaydet/yükle/temizleme. Electron pencereleri (tray, onay, PIN, ayarlar) ve
-gerçek kart/PKCS#11 entegrasyonu manuel doğrulanır.
+kaydet/yükle/temizleme + `cardType` normalizasyonu; `test/drivers.test.mjs` (5):
+kart tipleri/bağlantılar, `%Var%` genişletme (büyük/küçük harf duyarsız,
+fallback), platform yolları, `detectPkcs11Module` ilk eşleşme/`null`/hata
+dayanıklılığı. Electron pencereleri (tray, onay, PIN, ayarlar) ve gerçek
+kart/PKCS#11 entegrasyonu manuel doğrulanır.
 
 ## 8. Riskler / bilinen sınırlar
 
 - Gerçek AKİS/PKCS#11 kart ve MSIX tam güven testi saha testi gerektirir.
 - `pkcs11js` paketle birlikte gelmez; kullanıcı/kurulum sağlamalıdır.
+- Sürücü DLL'leri bundle'lanmaz; tespit bilinen yollarla sınırlıdır. Kart
+  tipinin kendi kurulum paketi resmî kanaldan kurulmalıdır (kısayol: Ayarlar →
+  Sürücüyü indir).
+- **CAPI/CNG (Windows sertifika mağazası / minidriver) yolu kapsam dışıdır**
+  (UYAP Doküman Editörü bu yolu kullanır: CAPI/CNG mağazası, DLL yolu aramaz).
+  Gelecek planı: `docs/plan/E-Imza-CAPI-CNG-ve-Windows-Store-Plani.md`.
 - İmzalama olayları denetlenmez (log/audit yok); yalnız loopback ve origin
   izniyle korunur.
 - Electron pencereleri otomatik GUI testi dışındadır.

@@ -50,13 +50,25 @@ açılışta sağ tık → **Aç** gerekir. Yeni sürümler `v*` tag'i ile GitHu
 ürettiği release'e eklenir. Microsoft Store (MSIX) dağıtımı ileride eklenecektir.
 
 Kurulumdan sonra uygulama tepside açılır ve **oturum açılışında otomatik
-başlar** (Ayarlar'dan kapatılabilir). İlk açılışta **Ayarlar → PKCS#11 modül
-yolu** alanına kart sürücünüzün PKCS#11 kütüphanesini girin:
+başlar** (Ayarlar'dan kapatılabilir). **Kart sürücüsü ayarlanmamışsa Ayarlar
+penceresi otomatik açılır**; boş tepsiye düşüp yapılandırmayı gizlemez.
 
-- Windows: `C:\Windows\System32\opensc-pkcs11.dll` veya AKİS sürücüsünün
-  `...\akis-pkcs11.dll` yolu
-- macOS: `/Library/OpenSC/lib/opensc-pkcs11.so`
-- Linux: `/usr/lib/x86_64-linux-gnu/opensc-pkcs11.so`
+Ayarlar'da **Kart tipi**'ni seçip **Otomatik tara**'ya basın (e-Devlet'teki
+kart tipi seçimi gibi):
+
+| Kart tipi | Aranan PKCS#11 modülü (özet) |
+|---|---|
+| AKİS (TÜBİTAK Kamu SM) | `C:\Windows\System32\akisp11.dll`, `%ProgramFiles%\AKIS\...` |
+| TürkTrust | `bit4ipki.dll`, `aetpkss1.dll` |
+| E-Tuğra (SafeSign) | `siecap11.dll`, `asepkcs.dll` |
+| SafeNet / Thales eToken | `eTPKCS11.dll` |
+| OpenSC (genel) | `opensc-pkcs11.dll` / `.so` |
+
+Köprü sürücü DLL'lerini **bundle'lamaz** (lisans + mimari + bağımlılık); bilinen
+yollarda arar, ilk bulduğu yolu `PKCS#11 modül yolu` alanına yazar. Bulamazsa
+**Sürücüyü indir** düğmesi kart tipinin resmî kurulum sayfasını tarayıcıda açar;
+sürücü kurulduktan sonra **Otomatik tara** tekrar denenir. macOS/Linux
+karşılıkları da (`libakisp11.so`/`libakisp11.dylib`, OpenSC yolları) taranır.
 
 ## Kullanım
 
@@ -79,7 +91,7 @@ Köprü çekirdeği (`src/core/`) ve testleri **sıfır bağımlılıkla** Node 
 ```bash
 npm install                 # Electron + js-udf-tools (uygulamayı çalıştırmak için)
 npm start                   # Electron yardımcı (tray + pencereler)
-npm test                    # node --test — çekirdek testleri (protokol, origin, config)
+npm test                    # node --test — çekirdek testleri (protokol, origin, config, sürücü tarama)
 ```
 
 Electron'suz geliştirme sunucusu (dosya anahtarıyla, sentetik sertifika):
@@ -129,7 +141,7 @@ ile yazılır. MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez).
 
 ```
 bin/saru-eimza-bridge.mjs   geliştirme CLI sunucusu (dosya anahtarı)
-src/core/                   köprü sunucusu, origin policy, config, dosya sağlayıcı (sıfır bağımlılık)
+src/core/                   köprü sunucusu, origin policy, config, dosya sağlayıcı, sürücü tarama (sıfır bağımlılık)
 src/main.cjs                Electron ana süreç (tray, pencereler, autostart, protokol, PKCS#11 sağlayıcı)
 src/preload.cjs             IPC köprüsü (contextIsolation)
 src/renderer/               onay, PIN, ayarlar pencereleri (HTML/CSS/JS)
