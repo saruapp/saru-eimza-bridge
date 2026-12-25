@@ -1,6 +1,6 @@
 {
   "name": "saru-eimza-bridge",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "Saru E-İmza Köprüsü — UDF Editör'ün tarayıcıdan akıllı kart (PKCS#11) ile imzalaması için yerel yardımcı uygulama (AKİS benzeri).",
   "main": "src/main.cjs",
@@ -18,7 +18,7 @@
     "dist:linux": "electron-builder --linux AppImage deb"
   },
   "dependencies": {
-    "js-udf-tools": "^0.12.2",
+    "js-udf-tools": "^0.12.4",
     "pkcs11js": "2.1.7"
   },
   "devDependencies": {
