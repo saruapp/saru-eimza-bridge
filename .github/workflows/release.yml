@@ -33,7 +33,21 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: ${{ matrix.command }}
+      - run: |
+          set -o pipefail
+          ${{ matrix.command }} 2>&1 | tee electron-builder.log
+        shell: bash
+      - name: Report electron-builder failure
+        if: failure()
+        shell: bash
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          if (!fs.existsSync('electron-builder.log')) process.exit(0);
+          const lines = fs.readFileSync('electron-builder.log', 'utf8').split(/\r?\n/).slice(-30);
+          const msg = lines.join('\n').replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A');
+          console.log(`::error title=electron-builder log::${msg}`);
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.os }}

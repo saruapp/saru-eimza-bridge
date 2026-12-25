@@ -63,6 +63,9 @@
       "applicationId": "SaruEimzaBridge",
       "createMsixupload": true
     },
+    "dmg": {
+      "title": "saru-eimza-bridge-${version}"
+    },
     "mac": {
       "target": [
         "dmg"
