@@ -134,7 +134,10 @@ kart/PKCS#11 entegrasyonu manuel doğrulanır.
 
 - Gerçek AKİS/PKCS#11 kart ve MSIX tam güven testi saha testi gerektirir.
 - `pkcs11js` production bağımlılığı olarak paketlenir (v0.2.1); native rebuild
-  electron-builder tarafından Electron ABI'sine göre CI'da yapılır.
+  electron-builder tarafından Electron ABI'sine göre CI'da yapılır. Sürüm
+  `2.1.7`'ye sabitlenmiştir ve `postinstall` (`scripts/patch-pkcs11js.mjs`)
+  argümansız `C_Initialize()` çağrısında `nullptr` geçirir (AKİS `akisp11.dll`
+  NULL dışı argümanı `CKR_ARGUMENTS_BAD` ile reddeder; upstream #114).
 - Sürücü DLL'leri bundle'lanmaz; tespit bilinen yollarla sınırlıdır. Kart
   tipinin kendi kurulum paketi resmî kanaldan kurulmalıdır (kısayol: Ayarlar →
   Sürücüyü indir).

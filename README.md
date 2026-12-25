@@ -134,8 +134,11 @@ ile yazılır. MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez).
 - İzinli origin listesi ilk kullanımda onay penceresiyle oluşur; Ayarlar'dan
   tek tek kaldırılabilir.
 - Kullanılan kütüphaneler: `electron`, `js-udf-tools` (MITNC-1.0) ve native kart
-  erişimi için `pkcs11js` (production bağımlılığı, `^2.1.7`; paketle birlikte
+  erişimi için `pkcs11js` (production bağımlılığı, `2.1.7` sabit; paketle birlikte
   gelir ve electron-builder tarafından Electron ABI'sine göre derlenir).
+  `postinstall` (`scripts/patch-pkcs11js.mjs`): pkcs11js'in argümansız
+  `C_Initialize()` çağrısında `nullptr` geçmesini sağlar (AKİS `akisp11.dll`
+  NULL dışı argümanı `CKR_ARGUMENTS_BAD` ile reddeder; upstream issue #114).
 
 ## Depo yapısı
 
