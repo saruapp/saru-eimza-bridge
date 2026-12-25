@@ -133,9 +133,9 @@ ile yazılır. MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez).
 - PIN ve özel anahtar uygulamadan çıkmaz; yalnız `127.0.0.1:18725` dinlenir.
 - İzinli origin listesi ilk kullanımda onay penceresiyle oluşur; Ayarlar'dan
   tek tek kaldırılabilir.
-- Kullanılan kütüphaneler: `electron`, `js-udf-tools` (MITNC-1.0) — native kart
-  erişimi için `pkcs11js` ayrıca kurulmalıdır (`npm install pkcs11js`); kurulu
-  değilse "PKCS#11 için pkcs11js paketini kurun" hatası döner.
+- Kullanılan kütüphaneler: `electron`, `js-udf-tools` (MITNC-1.0) ve native kart
+  erişimi için `pkcs11js` (production bağımlılığı, `^2.1.7`; paketle birlikte
+  gelir ve electron-builder tarafından Electron ABI'sine göre derlenir).
 
 ## Depo yapısı
 

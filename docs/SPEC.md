@@ -65,7 +65,8 @@ Electron uygulaması `js-udf-tools/signature-node` kullanır:
 
 - **PKCS#11 (`pkcs11Module` dolu):** `listPkcs11Certificates` +
   `createPkcs11Signer` (PIN penceresinden gelen PIN callback ile; `pkcs11js`
-  opsiyonel peer'ı kurulu olmalı). Modül yolu Ayarlar penceresinde girilir
+  production bağımlılığıdır ve paketle birlikte gelir). Modül yolu Ayarlar
+  penceresinde girilir
   (ör. AKİS sürücüsü, OpenSC `opensc-pkcs11.dll/so`); `pkcs11Label` ile
   sertifikalar filtrelenebilir.
 - **Dosya sağlayıcısı (geliştirme):** `pkcs11Module` boşken
@@ -98,8 +99,9 @@ Electron uygulaması `js-udf-tools/signature-node` kullanır:
 - Autostart: Windows/macOS `app.setLoginItemSettings`, Linux
   `~/.config/autostart/saru-eimza-bridge.desktop`.
 - Tepsi: durum (sağlayıcı adı), "Ayarlar…", "Köprüyü test et" (`/health`),
-  "Çıkış". Pencere kapatmak uygulamayı kapatmaz. `pkcs11js` paketle gelmez;
-  kart erişimi için ayrıca kurulmalıdır.
+  "Çıkış". Pencere kapatmak uygulamayı kapatmaz. `pkcs11js` production
+  bağımlılığıdır; electron-builder native modülü Electron ABI'sine göre
+  yeniden derler (v0.2.1).
 
 ## 6. Dağıtım
 
@@ -131,7 +133,8 @@ kart/PKCS#11 entegrasyonu manuel doğrulanır.
 ## 8. Riskler / bilinen sınırlar
 
 - Gerçek AKİS/PKCS#11 kart ve MSIX tam güven testi saha testi gerektirir.
-- `pkcs11js` paketle birlikte gelmez; kullanıcı/kurulum sağlamalıdır.
+- `pkcs11js` production bağımlılığı olarak paketlenir (v0.2.1); native rebuild
+  electron-builder tarafından Electron ABI'sine göre CI'da yapılır.
 - Sürücü DLL'leri bundle'lanmaz; tespit bilinen yollarla sınırlıdır. Kart
   tipinin kendi kurulum paketi resmî kanaldan kurulmalıdır (kısayol: Ayarlar →
   Sürücüyü indir).
