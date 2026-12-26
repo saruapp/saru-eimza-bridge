@@ -74,6 +74,27 @@ function createAppWindow(htmlFile, { width = 460, height = 260, title, resizable
   return win;
 }
 
+const PROMPT_TIMEOUT_MS = 120_000;
+
+/**
+ * Pencereyi gösterir; `ready-to-show` bazı ortamlarda (GPU/renderer gecikmesi)
+ * hiç ateşlenmeyebileceği için `did-finish-load` sonrası da fallback yapar.
+ * Böylece gizli kalan pencere PIN/onay akışını kilitlemez.
+ */
+function ensureWindowShown(win) {
+  let shown = false;
+  const show = () => {
+    if (shown || win.isDestroyed()) return;
+    shown = true;
+    win.show();
+    win.focus();
+  };
+  win.once('ready-to-show', show);
+  win.webContents.once('did-finish-load', () => {
+    setTimeout(show, 250);
+  });
+}
+
 let consentChain = Promise.resolve();
 function promptConsent(origin) {
   return new Promise((resolve) => {
@@ -87,22 +108,28 @@ function promptConsent(origin) {
               title: 'Saru E-İmza Köprüsü — Site İzni',
             });
             let settled = false;
+            let timer = null;
             const finish = (allow) => {
               if (settled) return;
               settled = true;
+              if (timer) clearTimeout(timer);
               pendingConsent = null;
               if (!win.isDestroyed()) win.close();
               done();
               resolve(Boolean(allow));
             };
             pendingConsent = { win, finish };
-            win.once('ready-to-show', () => win.show());
+            ensureWindowShown(win);
+            timer = setTimeout(() => finish(false), PROMPT_TIMEOUT_MS);
             win.webContents.once('did-finish-load', () => {
               if (!win.isDestroyed()) win.webContents.send('window-data', { origin });
             });
+            win.webContents.once('render-process-gone', () => finish(false));
+            win.webContents.once('did-fail-load', () => finish(false));
             win.on('closed', () => {
               if (!settled) {
                 settled = true;
+                if (timer) clearTimeout(timer);
                 pendingConsent = null;
                 resolve(false);
               }
@@ -128,22 +155,28 @@ function promptPin({ origin, subject }) {
               title: 'Saru E-İmza Köprüsü — İmza Onayı',
             });
             let settled = false;
+            let timer = null;
             const finish = (pin) => {
               if (settled) return;
               settled = true;
+              if (timer) clearTimeout(timer);
               pendingPin = null;
               if (!win.isDestroyed()) win.close();
               done();
               resolve(typeof pin === 'string' ? pin : null);
             };
             pendingPin = { win, finish };
-            win.once('ready-to-show', () => win.show());
+            ensureWindowShown(win);
+            timer = setTimeout(() => finish(null), PROMPT_TIMEOUT_MS);
             win.webContents.once('did-finish-load', () => {
               if (!win.isDestroyed()) win.webContents.send('window-data', { origin, subject });
             });
+            win.webContents.once('render-process-gone', () => finish(null));
+            win.webContents.once('did-fail-load', () => finish(null));
             win.on('closed', () => {
               if (!settled) {
                 settled = true;
+                if (timer) clearTimeout(timer);
                 pendingPin = null;
                 resolve(null);
               }
@@ -167,7 +200,7 @@ function openSettingsWindow() {
     resizable: true,
   });
   settingsWindow.setAlwaysOnTop(false);
-  settingsWindow.once('ready-to-show', () => settingsWindow.show());
+  ensureWindowShown(settingsWindow);
   settingsWindow.on('closed', () => {
     settingsWindow = null;
   });

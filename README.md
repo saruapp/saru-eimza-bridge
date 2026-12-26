@@ -83,6 +83,10 @@ gösterir; düğme `saru-eimza://health` özel protokolünü çağırarak uygula
 açtırır (tarayıcı ilk seferde onay ister). Uygulama kurulu değilse mağaza /
 indirme bağlantısı gösterilir.
 
+İmza onayı / site izni penceresi 120 saniye içinde yanıtlanmazsa kapanır ve
+istek reddedilir; pencere yüklenemez veya renderer çökerse akış askıda kalmaz
+(sonraki imza istekleri çalışmaya devam eder).
+
 ## Geliştirme
 
 Köprü çekirdeği (`src/core/`) ve testleri **sıfır bağımlılıkla** Node 20+ ile

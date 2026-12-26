@@ -53,7 +53,10 @@ isteği yapan `Origin`'i yansıtır.
   sorar (isteyen origin ve sertifika konusu gösterilir). Pencere hiçbir web
   içeriği yüklemez; `contextIsolation: true`, `nodeIntegration: false`,
   `sandbox: false` (yalnız yerel `preload.cjs`). PIN kütüphanede saklanmaz;
-  oturum kapatılınca `C_Logout`/`C_CloseSession` yapılır.
+  oturum kapatılınca `C_Logout`/`C_CloseSession` yapılır. Pencere
+  `ready-to-show` ateşlenmese bile `did-finish-load` sonrası gösterilir; onay/PIN
+  penceresi 120 sn içinde yanıtlanmazsa kapanır, renderer çökmesi/başarısız
+  yüklemede istek reddedilir (`pinChain`/`consentChain` kilitlenmez).
 - **Protokol:** `saru-eimza://` (`app.setAsDefaultProtocolClient`, tek örnek
   kilidi). `saru-eimza://health` çağrısı uygulamayı başlatır veya zaten açıksa
   tepsi bildirimi gösterir. MSIX manifestine electron-builder `protocols`
