@@ -24,6 +24,8 @@ h1 {
   font-size: 17px;
   margin: 0 0 10px;
 }
+[hidden] { display: none !important; }
+.app-heading { display: flex; align-items: center; gap: 10px; }
 p {
   margin: 0 0 10px;
   line-height: 1.45;

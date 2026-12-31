@@ -122,15 +122,15 @@ npm run dist:store    # MSIX (.msixupload — Microsoft Store / Partner Center)
 üç işletim sisteminde (Windows NSIS, macOS x64 DMG, Linux x64 AppImage+deb)
 derleyip aynı release'e ekler.
 
-**Microsoft Store (MSIX) — ileride:** Partner Center'da uygulama kimliği
-oluşturulduktan sonra `package.json` → `build.msix` alanındaki `identityName`,
-`publisher`, `publisherDisplayName`, `displayName` ve `applicationId`
-değerlerini Partner Center'ın verdiği değerlerle doldurun. `npm run dist:store`
+**Microsoft Store (MSIX):** Partner Center kimliği `package.json` → `build.msix`
+alanında tanımlıdır (Store ID: `9NVF4KZXXLV0`). `npm run dist:store`
 electron-builder MSIX hedefiyle (beta; `electron-builder@27` alpha pinli)
 `.msixupload` üretir; bu dosya Partner Center'a yüklenir. MSIX paketi Microsoft
 tarafından imzalanır; SmartScreen sertifikası gerekmez. `protocols` (`saru-eimza`)
-kaydı electron-builder `protocols` yapılandırması + `app.setAsDefaultProtocolClient`
-ile yazılır. MSIX derlemesi Windows gerektirir (Linux'ta desteklenmez).
+kaydı MSIX manifestinde yapılır. MSIX otomatik başlatma ayarı Windows StartupTask
+üzerinden yönetilir; NSIS/macOS/Linux davranışı korunur. MSIX derlemesi Windows
+gerektirir (Linux'ta desteklenmez). Gerçek kart, protokol aktivasyonu ve başlangıç
+işlemi Store paketi kurulduktan sonra ayrıca doğrulanmalıdır.
 
 ## Güvenlik
 
@@ -153,7 +153,9 @@ src/main.cjs                Electron ana süreç (tray, pencereler, autostart, p
 src/preload.cjs             IPC köprüsü (contextIsolation)
 src/renderer/               onay, PIN, ayarlar pencereleri (HTML/CSS/JS)
 test/                       node --test çekirdek testleri + sentetik fixture
-assets/                     ikonlar (scripts/make-icons.py ile üretilir)
+assets/                     uygulama ve tepsi ikonları
+build/appx/                 MSIX logo varlıkları
+build/icon-source.png       onaylanan ana logo (Pillow ile scripts/make-icons.py yeniden üretir)
 ```
 
 ## Lisans

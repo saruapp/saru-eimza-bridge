@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Saru E-İmza Köprüsü</h1>
+    <h1 class="app-heading"><img src="../../assets/icon.png" alt="" width="32" height="32" />Saru E-İmza Köprüsü</h1>
     <div class="status" id="status">Yükleniyor…</div>
 
     <div class="setup-warning" id="setupWarning" hidden>
@@ -38,10 +38,14 @@
     </p>
 
     <div class="section-title">Genel</div>
-    <label class="check">
+    <label class="check" id="autostartLocal">
       <input id="autostart" type="checkbox" />
       Bilgisayar açıldığında otomatik başlat
     </label>
+    <div id="autostartStore" hidden>
+      <p class="hint">Otomatik başlatmayı Windows Başlangıç uygulamaları ayarlarından yönetebilirsiniz.</p>
+      <button id="startupSettings" type="button">Başlangıç ayarlarını aç</button>
+    </div>
 
     <div class="section-title">İzin verilen siteler</div>
     <ul class="origins" id="origins"></ul>

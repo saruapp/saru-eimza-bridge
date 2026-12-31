@@ -45,6 +45,7 @@
       }
     ],
     "win": {
+      "icon": "assets/icon.ico",
       "target": [
         "nsis"
       ],
@@ -58,12 +59,16 @@
       "allowToChangeInstallationDirectory": true
     },
     "msix": {
-      "identityName": "REPLACE_WITH_PARTNER_CENTER_IDENTITY",
-      "publisher": "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER",
-      "publisherDisplayName": "Saru",
+      "identityName": "Saruapp.SARUE-mzaKprs",
+      "publisher": "CN=0662125C-C775-4980-96C9-2AC499B68664",
+      "publisherDisplayName": "Saruapp",
+      "languages": ["tr-TR"],
       "displayName": "Saru E-İmza Köprüsü",
       "applicationId": "SaruEimzaBridge",
-      "createMsixupload": true
+      "createMsixupload": true,
+      "addAutoLaunchExtension": true,
+      "backgroundColor": "transparent",
+      "artifactName": "saru-eimza-bridge-store-${version}-${arch}.${ext}"
     },
     "dmg": {
       "title": "saru-eimza-bridge-${version}"

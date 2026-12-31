@@ -18,6 +18,8 @@ const { pathToFileURL } = require('node:url');
 const PROTOCOL = 'saru-eimza';
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.SARU_BRIDGE_PORT || 18725);
+const IS_STORE = process.platform === 'win32' && process.windowsStore === true;
+const APP_ICON = path.join(__dirname, '..', 'assets', 'icon.png');
 
 let tray = null;
 let server = null;
@@ -60,6 +62,7 @@ function createAppWindow(htmlFile, { width = 460, height = 260, title, resizable
     title: title || 'Saru E-İmza Köprüsü',
     resizable,
     show: false,
+    icon: APP_ICON,
     alwaysOnTop: true,
     autoHideMenuBar: true,
     webPreferences: {
@@ -308,6 +311,8 @@ function buildProvider() {
  * -------------------------------------------------------------------------- */
 
 function applyAutostart(enabled) {
+  // MSIX uses the manifest StartupTask; Windows owns its on/off state.
+  if (IS_STORE) return;
   try {
     if (process.platform === 'linux') {
       const dir = path.join(os.homedir(), '.config', 'autostart');
@@ -334,6 +339,8 @@ function applyAutostart(enabled) {
 }
 
 function registerProtocol() {
+  // Packaged protocol registration is declared in AppxManifest.xml.
+  if (IS_STORE) return;
   try {
     if (process.defaultApp && process.argv.length >= 2) {
       app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [
@@ -404,6 +411,7 @@ function settingsPayload() {
     allowedOrigins: originPolicy.list(),
     bridgeUrl: `http://${HOST}:${PORT}`,
     providerName: provider.name,
+    startupManagedByWindows: IS_STORE,
     port: PORT,
     cardTypes: driversMod.CARD_TYPES.map(({ id, label, downloadUrl }) => ({
       id,
@@ -440,7 +448,7 @@ function setupIpc() {
         typeof value?.pkcs11Module === 'string' ? value.pkcs11Module : '',
       pkcs11Label: typeof value?.pkcs11Label === 'string' ? value.pkcs11Label : '',
       cardType: typeof value?.cardType === 'string' ? value.cardType : config.cardType,
-      autostart: value?.autostart !== false,
+      autostart: IS_STORE ? config.autostart : value?.autostart !== false,
       allowedOrigins: Array.isArray(value?.allowedOrigins)
         ? value.allowedOrigins
         : originPolicy.list(),
@@ -458,6 +466,11 @@ function setupIpc() {
         typeof cardTypeId === 'string' && cardTypeId ? cardTypeId : config.cardType,
     }),
   );
+  ipcMain.handle('settings:open-startup', async () => {
+    if (!IS_STORE) return false;
+    await shell.openExternal('ms-settings:startupapps');
+    return true;
+  });
   ipcMain.handle('shell:open-external', async (_event, url) => {
     if (typeof url !== 'string' || !/^https:\/\//i.test(url)) return false;
     await shell.openExternal(url);
@@ -484,7 +497,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(async () => {
-    app.setAppUserModelId('tech.saruapp.eimza-bridge');
+    if (!IS_STORE) app.setAppUserModelId('tech.saruapp.eimza-bridge');
     const coreDir = path.join(__dirname, 'core');
     const configMod = await import(pathToFileURL(path.join(coreDir, 'config.mjs')).href);
     const originMod = await import(pathToFileURL(path.join(coreDir, 'origin-policy.mjs')).href);

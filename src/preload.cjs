@@ -24,6 +24,9 @@ contextBridge.exposeInMainWorld('saruBridge', {
   detectModule(cardTypeId) {
     return ipcRenderer.invoke('settings:detect', String(cardTypeId || ''));
   },
+  openStartupSettings() {
+    return ipcRenderer.invoke('settings:open-startup');
+  },
   openExternal(url) {
     return ipcRenderer.invoke('shell:open-external', String(url || ''));
   },

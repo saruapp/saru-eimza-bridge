@@ -99,7 +99,8 @@ Electron uygulaması `js-udf-tools/signature-node` kullanır:
   modül yolunu doldurur; bulunamazsa **Sürücüyü indir** (`shell:open-external`,
   yalnız `https://`) kart tipinin resmî kurulum sayfasını tarayıcıda açar.
   Yol alanı elle de girilebilir.
-- Autostart: Windows/macOS `app.setLoginItemSettings`, Linux
+- Autostart: Store MSIX `windows.startupTask` (Windows Başlangıç uygulamaları
+  ayarından yönetilir); NSIS Windows/macOS `app.setLoginItemSettings`, Linux
   `~/.config/autostart/saru-eimza-bridge.desktop`.
 - Tepsi: durum (sağlayıcı adı), "Ayarlar…", "Köprüyü test et" (`/health`),
   "Çıkış". Pencere kapatmak uygulamayı kapatmaz. `pkcs11js` production
@@ -114,17 +115,20 @@ Electron uygulaması `js-udf-tools/signature-node` kullanır:
   (`saru-eimza-bridge-windows-x64.exe`, `-macos-x64.dmg`, `-linux-x64.AppImage`,
   `-linux-x64.deb`) — istemciler `releases/latest/download/<ad>` sabit URL'sini
   kullanır. Paketler imzasızdır (Windows SmartScreen uyarısı, macOS sağ tık → Aç).
-- **Microsoft Store (MSIX) — ileride:** MSIX hedefi (`npm run dist:store`,
+- **Microsoft Store (MSIX):** MSIX hedefi (`npm run dist:store`,
   electron-builder 27 alpha + `winCodeSign` toolset) `.msixupload` üretir;
   `build.msix` içindeki `identityName`/`publisher`/`publisherDisplayName`/
-  `displayName`/`applicationId` Partner Center değerleriyle doldurulmalıdır.
+  `displayName`/`applicationId` tanımlıdır; mağaza kimliği Partner Center ile
+  eşleşir. Mağaza ve Windows simgeleri onaylanan SARU E-İmza logosunu kullanır.
   Paket Microsoft tarafından imzalanır; güncellemeler Store'dan gelir.
 - **Güvenlik notu:** Full-trust MSIX'te harici PKCS#11 DLL yüklemesi gerçek
   Windows donanımında doğrulanmalıdır.
 
 ## 7. Testler
 
-`node --test` (sıfır bağımlılık) — `test/bridge.test.mjs` (5): `/health`,
+`node --test` (sıfır bağımlılık) — `test/store-packaging.test.mjs` (3): Store
+kimliği, protokol, autostart bildirimi, paket türüne göre Windows kayıt davranışı
+ve simge dosyaları; `test/bridge.test.mjs` (5): `/health`,
 `/certificates`, `/sign` + imza doğrulama, hata yolları, origin onayı/reddi/
 kaldırma; `test/config.test.mjs` (3): `normalizeOrigin`, origin policy, config
 kaydet/yükle/temizleme + `cardType` normalizasyonu; `test/drivers.test.mjs` (5):

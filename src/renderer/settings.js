@@ -81,6 +81,8 @@ function render(value) {
   document.getElementById('module').value = value.pkcs11Module || '';
   document.getElementById('label').value = value.pkcs11Label || '';
   document.getElementById('autostart').checked = value.autostart !== false;
+  document.getElementById('autostartLocal').hidden = value.startupManagedByWindows === true;
+  document.getElementById('autostartStore').hidden = value.startupManagedByWindows !== true;
   renderCardTypeOptions(value.cardType || '');
   renderWarning(value.pkcs11Module);
   renderOrigins(value.allowedOrigins || []);
@@ -149,4 +151,5 @@ document.getElementById('save').addEventListener('click', async () => {
   }, 2000);
 });
 document.getElementById('close').addEventListener('click', () => window.saruBridge.close());
+document.getElementById('startupSettings').addEventListener('click', () => window.saruBridge.openStartupSettings());
 void load();

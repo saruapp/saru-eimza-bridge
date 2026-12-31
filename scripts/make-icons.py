@@ -1,56 +1,36 @@
 #!/usr/bin/env python3
-"""Saru E-İmza Köprüsü için basit PNG ikonları üretir (harici bağımlılık yok)."""
-import math
-import struct
-import zlib
+"""Rebuild approved SARU icon assets from build/icon-source.png (Pillow, dev only)."""
+from math import ceil
 from pathlib import Path
+from PIL import Image
 
-BRAND = (11, 127, 127)
-WHITE = (255, 255, 255)
-
-
-def chunk(tag: bytes, data: bytes) -> bytes:
-    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-
-
-def png(size: int, path: Path) -> None:
-    cx = cy = (size - 1) / 2
-    radius = size * 0.46
-    # check-mark segments (normalized)
-    segs = [((0.27, 0.52), (0.44, 0.69)), ((0.44, 0.69), (0.74, 0.34))]
-    thickness = size * 0.075
-    rows = []
-    for y in range(size):
-        row = bytearray([0])  # filter type 0
-        for x in range(size):
-            px, py = x + 0.5, y + 0.5
-            d = math.hypot(px - cx, py - cy)
-            if d > radius:
-                row += bytes((0, 0, 0, 0))
-                continue
-            white = False
-            nx, ny = px / size, py / size
-            for (ax, ay), (bx, by) in segs:
-                vx, vy = bx - ax, by - ay
-                wx, wy = nx - ax, ny - ay
-                t = max(0.0, min(1.0, (wx * vx + wy * vy) / (vx * vx + vy * vy)))
-                dist = math.hypot(nx - (ax + t * vx), ny - (ay + t * vy)) * size
-                if dist <= thickness:
-                    white = True
-                    break
-            r, g, b = WHITE if white else BRAND
-            row += bytes((r, g, b, 255))
-        rows.append(bytes(row))
-    raw = b"".join(rows)
-    data = b"\x89PNG\r\n\x1a\n"
-    data += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
-    data += chunk(b"IDAT", zlib.compress(raw, 9))
-    data += chunk(b"IEND", b"")
-    path.write_bytes(data)
+root = Path(__file__).resolve().parent.parent
+assets = root / 'assets'
+appx = root / 'build' / 'appx'
+assets.mkdir(exist_ok=True)
+appx.mkdir(parents=True, exist_ok=True)
+with Image.open(root / 'build' / 'icon-source.png') as original:
+    source = original.convert('RGBA')
 
 
-out = Path(__file__).resolve().parent.parent / "assets"
-out.mkdir(parents=True, exist_ok=True)
-png(256, out / "icon.png")
-png(32, out / "tray.png")
-print("icons written:", out)
+def square(size, path):
+    source.resize((size, size), Image.Resampling.LANCZOS).save(path)
+
+
+square(512, assets / 'icon.png')
+square(32, assets / 'tray.png')
+source.resize((256, 256), Image.Resampling.LANCZOS).save(
+    assets / 'icon.ico', sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)]
+)
+square(300, root / 'build' / 'store-listing-300x300.png')
+for name, size in [('StoreLogo', 50), ('Square44x44Logo', 44), ('Square150x150Logo', 150)]:
+    square(size, appx / f'{name}.png')
+    for scale in (100, 125, 150, 200, 250, 300, 400):
+        square(ceil(size * scale / 100), appx / f'{name}.scale-{scale}.png')
+for size in (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256):
+    square(size, appx / f'Square44x44Logo.targetsize-{size}.png')
+    square(size, appx / f'Square44x44Logo.targetsize-{size}_altform-unplated.png')
+wide = Image.new('RGBA', (310, 150))
+wide.paste(source.resize((150, 150), Image.Resampling.LANCZOS), (80, 0))
+wide.save(appx / 'Wide310x150Logo.png')
+print('SARU icon assets written:', assets, appx)
